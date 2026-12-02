@@ -1,0 +1,19 @@
+# ชุดสำรองบนโน้ตบุ๊กวิทยากร ใช้เมื่อเซิร์ฟเวอร์บ้านหรืออินเทอร์เน็ตล่มระหว่างอบรม
+# ครั้งแรกต้องรัน  bash prepare.sh  ตอนที่ยังมีอินเทอร์เน็ต (ดึง image และติดตั้ง node-red-dashboard)
+# วิธีใช้:  docker compose up -d   แล้วให้ผู้เรียนเปลี่ยน MQTT_HOST เป็นไอพีของโน้ตบุ๊กนี้ในวง LAN ห้อง
+# Node-RED ตัวเดียวที่ http://<ไอพีโน้ตบุ๊ก>:1880 (สำรองจึงใช้ร่วมกัน ให้ผู้เรียนทำ flow แยก tab ตามเลขที่นั่ง)
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports: ["1883:1883"]
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    restart: unless-stopped
+  nodered:
+    image: nodered/node-red:5.0.8-24
+    ports: ["1880:1880"]
+    volumes:
+      - nodered_data:/data
+    restart: unless-stopped
+volumes:
+  nodered_data:

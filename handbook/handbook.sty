@@ -1,0 +1,248 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{handbook}
+%[2569 คู่มืออบรม ESP32 MQTT Node-RED]
+%
+% แพ็กเกจนี้แยกจาก teachdoc.sty ของเอกสารประกอบการสอน เพราะคู่มืออบรม
+% ไม่มี มคอ. ไม่มีใบเตรียมการสอน และนับหน่วยเป็น "วัน" ไม่ใช่ "สัปดาห์"
+% แต่ยังคงรูปลักษณ์เดียวกัน คือ TH Sarabun 16pt ขาวดำล้วน ไม่มี icon
+
+\let\cleardoublepage\clearpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% ฟอนต์และภาษา
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\XeTeXlinebreaklocale "th"
+\XeTeXlinebreakskip = 0pt plus 2pt minus 1pt \relax
+
+\RequirePackage[no-math]{fontspec}
+\defaultfontfeatures{Mapping=tex-text}
+\defaultfontfeatures[THSarabun]{
+	Path=./fonts/, Extension=.ttf,
+	UprightFont=*, BoldFont={* Bold},
+	ItalicFont={* Italic}, BoldItalicFont={* BoldItalic},
+	Script=Thai
+}
+\setmainfont{THSarabun}
+\setsansfont{THSarabun}
+
+\RequirePackage{polyglossia}
+\setdefaultlanguage{thai}
+\setotherlanguages{english}
+\newfontfamily\thaifont{THSarabun}
+\newfontfamily\thaifontsf{THSarabun}
+\newfontfamily\thaifonttt{THSarabun}
+\setotherlanguage{english}
+\newfontfamily\englishfont{THSarabun}
+\renewfontfamily\sffamilylatin{THSarabun}
+
+% ฟอนต์โค้ด — Menlo เป็น monospace จริง ทำให้ย่อหน้าโค้ดตรงแนว
+% ข้อจำกัด: Menlo ไม่มี glyph ไทย โค้ดในเล่มจึงคอมเมนต์อังกฤษ
+%           แล้วอธิบายไทยด้วย \codenote ใต้กล่องโค้ดแทน
+\newfontfamily\codefont{Menlo}[Scale=0.72]
+
+% TH Sarabun ไม่มี glyph องศา ให้ยืมจากสูตรคณิต
+\AtBeginDocument{\renewcommand{\textdegree}{\ensuremath{{}^\circ}}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% ระยะและย่อหน้า
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\setlength{\parindent}{10mm}
+\setlength{\parskip}{6pt plus 1pt minus 0.5pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{6pt}
+\setlength{\belowcaptionskip}{6pt}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% แพ็กเกจ
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\RequirePackage{anyfontsize}
+\RequirePackage{array}
+\RequirePackage{float}
+\RequirePackage{needspace}
+\RequirePackage{graphicx}
+\RequirePackage{enumitem}
+\RequirePackage{multirow}
+\RequirePackage{longtable}
+\RequirePackage{setspace}
+\RequirePackage{fancyhdr}
+\RequirePackage{tikz}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{listings}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{tabularray}
+\UseTblrLibrary{booktabs}
+\RequirePackage{caption}
+\RequirePackage{titlesec}
+\RequirePackage{titletoc}
+\RequirePackage{etoolbox}
+\RequirePackage[hidelinks]{hyperref}
+
+\AtBeginDocument{\fontsize{16pt}{22pt}\selectfont}
+\newcommand{\tablefont}{\fontsize{15pt}{20pt}\selectfont}
+\newcommand{\smallfont}{\fontsize{14pt}{18pt}\selectfont}
+
+\DeclareCaptionFont{cap16}{\fontsize{16pt}{21pt}\selectfont}
+\captionsetup{font=cap16,labelsep=space,justification=centering}
+\captionsetup[table]{position=above}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% หัว-ท้ายกระดาษ
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\@bookTitle}{«ชื่อคู่มือ»}
+\newcommand{\@bookSubtitle}{«ชื่อรอง»}
+\newcommand{\@bookOrg}{«หน่วยงาน»}
+\newcommand{\@bookAuthor}{«ผู้จัดทำ»}
+\newcommand{\@bookYear}{«ปี»}
+\newcommand{\bookTitle}[1]{\renewcommand{\@bookTitle}{#1}}
+\newcommand{\bookSubtitle}[1]{\renewcommand{\@bookSubtitle}{#1}}
+\newcommand{\bookOrg}[1]{\renewcommand{\@bookOrg}{#1}}
+\newcommand{\bookAuthor}[1]{\renewcommand{\@bookAuthor}{#1}}
+\newcommand{\bookYear}[1]{\renewcommand{\@bookYear}{#1}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\smallfont\@bookTitle}
+\fancyhead[R]{\smallfont\thepage}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}%
+	\fancyfoot[C]{\smallfont\thepage}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% หัวบท — บทหนึ่งบท = หนึ่งวันของการอบรม
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% polyglossia ตั้ง \chaptername เป็น "บทที่" ตอน \begin{document}
+% จึงต้องทับทีหลังด้วย \AtBeginDocument ไม่ใช่ในพรีแอมเบิลเฉยๆ
+\AtBeginDocument{\renewcommand{\chaptername}{วันที่}}
+% ตัวอักษรไทยสำหรับเลขภาคผนวก
+\newcommand{\thaialph}[1]{\ifcase\value{#1}\or ก\or ข\or ค\or ง\or จ\or ฉ\or ช\fi}
+\titleformat{\chapter}[display]
+	{\bfseries\fontsize{20pt}{26pt}\selectfont\filcenter}
+	{\chaptertitlename~\thechapter}{10pt}{}
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+
+\titleformat{\section}{\bfseries\fontsize{18pt}{24pt}\selectfont}{\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titleformat{\subsection}{\bfseries\fontsize{16pt}{22pt}\selectfont}{\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+\renewcommand{\contentsname}{สารบัญ}
+\titlecontents{chapter}[0em]{\vspace{4pt}\bfseries}
+	{\chaptername~\thecontentslabel\quad}{}{\titlerule*[0.6pc]{.}\contentspage}
+\titlecontents{section}[2em]{}
+	{\thecontentslabel\quad}{}{\titlerule*[0.6pc]{.}\contentspage}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% ปก
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\makebookcover}{%
+	\thispagestyle{empty}
+	\begin{center}
+		\vspace*{18mm}
+		\IfFileExists{rmutl_logo.png}{\includegraphics[height=28mm]{rmutl_logo.png}\\[10mm]}{}
+		{\fontsize{20pt}{26pt}\selectfont\bfseries คู่มือการฝึกอบรม\par}
+		\vspace{8mm}
+		{\fontsize{28pt}{36pt}\selectfont\bfseries \@bookTitle\par}
+		\vspace{6mm}
+		{\fontsize{18pt}{24pt}\selectfont \@bookSubtitle\par}
+		\vspace{14mm}
+		\rule{0.62\textwidth}{0.8pt}
+		\vspace{14mm}
+
+		{\fontsize{18pt}{24pt}\selectfont หลักสูตรฝึกอบรม 3 วัน 18 ชั่วโมง\par}
+		\vspace{4mm}
+		{\fontsize{16pt}{22pt}\selectfont ภาคทฤษฎี 5 ชั่วโมง ภาคปฏิบัติ 13 ชั่วโมง\par}
+		\vfill
+		{\fontsize{18pt}{24pt}\selectfont \@bookAuthor\par}
+		\vspace{3mm}
+		{\fontsize{16pt}{22pt}\selectfont \@bookOrg\par}
+		\vspace{3mm}
+		{\fontsize{16pt}{22pt}\selectfont \@bookYear\par}
+		\vspace{16mm}
+	\end{center}
+	\clearpage
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% กล่องโค้ด
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\lstdefinestyle{hbcode}{
+	basicstyle=\codefont\linespread{0.82}\selectfont,
+	numbers=left, numberstyle=\codefont, numbersep=8pt,
+	columns=fullflexible, keepspaces=true,
+	showstringspaces=false, tabsize=2,
+	breaklines=true, breakatwhitespace=false,
+	breakindent=0pt, postbreak={\mbox{$\hookrightarrow$\space}},
+	frame=single, framesep=5pt, rulecolor=\color{black},
+	xleftmargin=22pt, framexleftmargin=22pt, xrightmargin=2pt,
+	aboveskip=12pt, belowskip=8pt,
+	upquote=true,
+}
+% ความสูงจริงของบรรทัดโค้ดหนึ่งบรรทัด วัดจาก PDF ที่ build ออกมาแล้ว
+% ใช้คำนวณว่ากล่องโค้ดจะพอในหน้าปัจจุบันไหม ถ้าไม่พอให้ขึ้นหน้าใหม่ทั้งกล่อง
+\newlength{\codelineht}\setlength{\codelineht}{18.1pt}
+% \codeneed{จำนวนบรรทัด} — เผื่อกรอบและระยะห่างบนล่างอีก 30pt
+% ใช้ \Needspace* ไม่ใช่ \needspace เพราะ \needspace แทรก glue ยืดหยุ่นขนาดเท่าที่ขอ
+% ทำให้ TeX เห็นว่าตัดหน้าตรงนั้นคุ้ม ทั้งที่ยังมีที่ว่างเหลือพอ กล่องโค้ดจึงถูกดันไปหน้าใหม่โดยไม่จำเป็น
+\newcommand{\codeneed}[1]{\Needspace*{\dimexpr #1\codelineht + 30pt\relax}}
+
+\lstnewenvironment{code}[1][]{\lstset{style=hbcode,#1}}{}
+\lstnewenvironment{codeino}[1][]{\lstset{style=hbcode,language=C++,#1}}{}
+\lstnewenvironment{codesh}[1][]{\lstset{style=hbcode,language=bash,#1}}{}
+\newcommand{\inlinecode}[1]{{\codefont #1}}
+
+% รายการอธิบายบรรทัดโค้ด — \begin{codenotes} \cn{12}{คำอธิบาย} \end{codenotes}
+\newenvironment{codenotes}{%
+	\par\vspace{-2pt}\needspace{4\baselineskip}%
+	\noindent{\bfseries\smallfont คำอธิบายบรรทัดสำคัญ}\par\nopagebreak
+	\begin{list}{}{\setlength{\leftmargin}{22mm}\setlength{\labelwidth}{18mm}%
+		\setlength{\labelsep}{4mm}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}%
+		\setlength{\topsep}{2pt}}%
+}{\end{list}\par\vspace{4pt}}
+\newcommand{\cn}[2]{\item[{\smallfont บรรทัด #1}]{\smallfont #2}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% กล่องต่างๆ — ขาวดำล้วน แยกด้วยเส้นและหัวข้อ ไม่ใช้สี
+%%% ไม่ใช้ breakable โดยตั้งใจ เพราะเวลากล่องถูกตัดข้ามหน้า ส่วนต่อจะไปทับแถบ
+%%% หัวกระดาษจนหัวกระดาษหาย เมื่อไม่ breakable แล้ว LaTeX จะยกทั้งกล่องไปหน้าใหม่เอง
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newtcolorbox{knowbox}[1][กรอบความรู้]{
+	colback=white, colframe=black, coltitle=black, colbacktitle=white,
+	fonttitle=\bfseries, title=#1, enhanced,
+	boxrule=0.6pt, left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{warnbox}[1][ข้อควรระวัง]{
+	colback=white, colframe=black, coltitle=black, colbacktitle=white,
+	fonttitle=\bfseries, title=#1, enhanced,
+	boxrule=1.2pt, left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{cpbox}[1][เช็กพอยต์]{
+	colback=white, colframe=black, coltitle=black, colbacktitle=white,
+	fonttitle=\bfseries, title=#1, enhanced,
+	boxrule=0.6pt, sharp corners, left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+
+%%% หัวปฏิบัติการ
+%%% \labhead{รหัส}{ชื่อ}{เวลา}{อุปกรณ์/เงื่อนไข}
+\newcommand{\labhead}[4]{%
+	\par\needspace{5\baselineskip}\vspace{8pt}
+	\noindent\begin{tblr}{
+		colspec={Q[l,\dimexpr\textwidth-4pt\relax]}, hlines, vlines,
+		rows={font=\fontsize{16pt}{21pt}\selectfont}, rowsep=3pt, colsep=6pt,
+	}
+		{\bfseries ปฏิบัติการที่ #1\quad #2} \\
+		{\smallfont เวลา #3 \quad · \quad #4} \\
+	\end{tblr}
+	\par\vspace{4pt}
+}
+
+%%% รายการวัตถุประสงค์ของวัน
+\newcommand{\dayobjective}[1]{%
+	\begin{knowbox}[เป้าหมายของวันนี้]#1\end{knowbox}
+}
+
+\newlist{steps}{enumerate}{2}
+\setlist[steps]{label=\arabic*., leftmargin=10mm, itemsep=2pt, topsep=4pt, parsep=0pt}
+\setlist[itemize]{leftmargin=10mm, itemsep=2pt, topsep=4pt, parsep=0pt}
+
+\endinput

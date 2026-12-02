@@ -1,0 +1,167 @@
+\chapter{คำสั่งที่ใช้บ่อย}
+
+\section*{ข.1 คำสั่งของ PlatformIO}
+
+\codeneed{19}
+\begin{codesh}
+# is the board visible?
+pio device list
+
+# compile only / compile and upload
+pio run -e lab1_4
+pio run -e lab1_4 -t upload
+
+# upload then jump straight into the serial monitor
+pio run -e lab1_4 -t upload -t monitor
+
+# serial monitor on its own (Ctrl+C to quit)
+pio device monitor
+
+# clean build output when results look stale
+pio run -t clean
+
+# which library versions is this project really using?
+pio pkg list
+
+# update libraries within the pinned version ranges
+pio pkg update
+\end{codesh}
+
+\begin{table}[H]
+\centering
+\caption{ส่วนสำคัญของแฟ้ม platformio.ini}
+\label{tab:pioini}
+\tablefont
+\begin{tblr}{
+	colspec = {Q[l,4.4cm] Q[l,9.6cm]},
+	rows = {font=\tablefont},
+	row{1} = {font=\tablefont\bfseries, halign=c},
+	hlines, vlines,
+}
+	คำสั่ง & ความหมาย \\
+	\inlinecode{platform} & แพลตฟอร์มและรุ่นที่ตรึงไว้ ที่นี่คือ \inlinecode{espressif32@7.0.0} \\
+	\inlinecode{board} & ชนิดบอร์ด ที่นี่คือ \inlinecode{esp32dev} \\
+	\inlinecode{framework} & ชุดพัฒนา ที่นี่คือ \inlinecode{arduino} \\
+	\inlinecode{monitor\_speed} & ความเร็วหน้าต่างสื่อสารอนุกรม ต้องตรงกับ \inlinecode{Serial.begin} \\
+	\inlinecode{upload\_speed} & ความเร็วอัปโหลด ลดลงได้ถ้าหลุดบ่อย \\
+	\inlinecode{lib\_deps} & รายการไลบรารีพร้อมรุ่นที่ตรึงไว้ \\
+	\inlinecode{build\_src\_filter} & เลือกว่าจะคอมไพล์แฟ้มใดใน \inlinecode{src/} \\
+\end{tblr}
+\end{table}
+
+\section*{ข.2 คำสั่งของ Mosquitto}
+
+\codeneed{19}
+\begin{codesh}
+# subscribe to everything of your own seat
+mosquitto_sub -h broker.lawan.dev -u esp32-07 -P <password> \
+  -t "iot/lab1/esp32-07/#" -v
+
+# subscribe to all boards in the room
+mosquitto_sub -h broker.lawan.dev -u esp32-07 -P <password> \
+  -t "iot/lab1/+/telemetry" -v
+
+# send a command
+mosquitto_pub -h broker.lawan.dev -u esp32-07 -P <password> \
+  -t "iot/lab1/esp32-07/cmd/out" -m "1"
+
+# send a retained message
+mosquitto_pub -h broker.lawan.dev -u esp32-07 -P <password> \
+  -t "iot/lab1/esp32-07/status" -m "online" -r
+
+# clear a retained message (empty payload)
+mosquitto_pub -h broker.lawan.dev -u esp32-07 -P <password> \
+  -t "iot/lab1/esp32-07/status" -n -r
+
+\end{codesh}
+
+\section*{ข.3 ค่าการเชื่อมต่อของการอบรม}
+
+\begin{table}[H]
+\centering
+\tablefont
+\begin{tblr}{
+	colspec = {Q[l,4.5cm] Q[l,9.5cm]},
+	rows = {font=\tablefont},
+	row{1} = {font=\tablefont\bfseries},
+	hlines, vlines,
+}
+	รายการ & ค่า \\
+	เครื่องแม่ข่าย MQTT & \inlinecode{broker.lawan.dev} พอร์ต 1883 \\
+	ชื่อผู้ใช้ MQTT & \inlinecode{esp32-NN} ตามเลขที่นั่ง รหัสผ่านอยู่บนบัตร \\
+	หัวข้อของตนเอง & \inlinecode{iot/lab1/esp32-NN/...} \\
+	Node-RED ของตนเอง & \inlinecode{https://nrlab.lawan.dev/sNN/} ผู้ใช้ \inlinecode{sNN} \\
+	เครื่องแม่ข่าย MQTT ภายใน Node-RED & \inlinecode{broker.lawan.dev} พอร์ต 1883 (ชื่อเดียวกับบอร์ด) \\
+	บริการ AI & \inlinecode{https://ai.lawan.dev} \\
+\end{tblr}
+\end{table}
+
+เครื่องแม่ข่ายของการอบรมเปิดเฉพาะช่วงสามวันที่อบรม และถูกรื้อทิ้งหลังจบ หากจะทำต่อที่บ้าน ให้ติดตั้ง Mosquitto และ Node-RED บนเครื่องของตนเอง แล้วเปลี่ยน \inlinecode{MQTT\_HOST} เป็นหมายเลขไอพีของเครื่องนั้น
+
+\section*{ข.4 ชิ้นส่วนโปรแกรมที่ใช้ซ้ำบ่อย}
+
+\codeneed{10}
+\begin{codeino}
+// non-blocking timer - the core pattern of this course
+unsigned long last = 0;
+const unsigned long INTERVAL = 10000;
+
+void loop() {
+  if (millis() - last >= INTERVAL) {
+    last = millis();
+    // work that runs every INTERVAL milliseconds
+  }
+}
+\end{codeino}
+
+\codeneed{4}
+\begin{codeino}
+// build a topic string from the device identity
+char topic[64];
+snprintf(topic, sizeof(topic),
+         "iot/%s/%s/telemetry", SITE, DEVICE_ID);
+\end{codeino}
+
+\codeneed{3}
+\begin{codeino}
+// connect with a last will and testament
+mqtt.connect(DEVICE_ID, MQTT_USER, MQTT_PASS,
+             topicStatus, 1, true, "offline");
+\end{codeino}
+
+\section*{ข.5 คำศัพท์ที่ใช้ในเล่มนี้}
+
+\begin{table}[H]
+\centering
+\caption{คำศัพท์ไทยและอังกฤษที่ใช้ตรงกันทั้งเล่ม}
+\label{tab:glossary}
+\tablefont
+\begin{tblr}{
+	colspec = {Q[l,5.4cm] Q[l,8.6cm]},
+	rows = {font=\tablefont},
+	row{1} = {font=\tablefont\bfseries, halign=c},
+	hlines, vlines,
+}
+	ภาษาไทย & ภาษาอังกฤษ \\
+	การเผยแพร่และการบอกรับ & publish and subscribe \\
+	ตัวกลาง & broker \\
+	ผู้ใช้บริการ & client \\
+	หัวข้อ & topic \\
+	เนื้อความ & payload \\
+	อักขระแทนที่ & wildcard \\
+	ระดับคุณภาพการส่ง & quality of service \\
+	ข้อความค้าง & retained message \\
+	พินัยกรรมสุดท้าย & last will and testament \\
+	สัญญาณเด้ง & bouncing \\
+	ฮิสเทอรีซิส & hysteresis \\
+	การถอยหลังแบบทวีคูณ & exponential backoff \\
+	วงจรเฝ้าระวังการค้าง & watchdog timer \\
+	กระแสงาน & flow \\
+	แผงควบคุม & dashboard \\
+	การทำงานแบบไม่บล็อก & non-blocking \\
+	สภาพแวดล้อมการคอมไพล์ & environment \\
+	การตรึงรุ่น & version pinning \\
+	คำประกาศฟังก์ชันล่วงหน้า & function prototype \\
+\end{tblr}
+\end{table}
+\clearpage

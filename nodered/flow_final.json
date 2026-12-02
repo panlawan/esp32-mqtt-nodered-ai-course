@@ -1,0 +1,641 @@
+[
+ {
+  "id": "tab_iot",
+  "type": "tab",
+  "label": "IoT Training",
+  "disabled": false,
+  "info": "flow สำเร็จรูปของ Lab 3.1-3.3 สำหรับชุดทดลอง IOXESP32+ ใช้เป็นจุดกู้สถานการณ์ให้ผู้เรียนที่ตามไม่ทัน"
+ },
+ {
+  "id": "broker_train",
+  "type": "mqtt-broker",
+  "name": "Mosquitto การอบรม",
+  "broker": "broker.lawan.dev",
+  "port": "1883",
+  "clientid": "",
+  "autoConnect": true,
+  "usetls": false,
+  "protocolVersion": "4",
+  "keepalive": "60",
+  "cleansession": true,
+  "birthTopic": "",
+  "birthQos": "0",
+  "birthPayload": "",
+  "closeTopic": "",
+  "willTopic": "",
+  "willQos": "0",
+  "willPayload": ""
+ },
+ {
+  "id": "ui_base_1",
+  "type": "ui_base",
+  "theme": {
+   "name": "theme-light",
+   "lightTheme": {
+    "default": "#0094CE",
+    "baseColor": "#0094CE",
+    "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif",
+    "edited": true,
+    "reset": false
+   },
+   "themeState": {
+    "base-color": {
+     "value": "#0A6C7D",
+     "edited": false
+    },
+    "page-titlebar-backgroundColor": {
+     "value": "#0A6C7D",
+     "edited": false
+    },
+    "page-backgroundColor": {
+     "value": "#fafafa",
+     "edited": false
+    },
+    "page-sidebar-backgroundColor": {
+     "value": "#ffffff",
+     "edited": false
+    },
+    "group-textColor": {
+     "value": "#0A6C7D",
+     "edited": false
+    },
+    "group-borderColor": {
+     "value": "#ffffff",
+     "edited": false
+    },
+    "group-backgroundColor": {
+     "value": "#ffffff",
+     "edited": false
+    },
+    "widget-textColor": {
+     "value": "#111111",
+     "edited": false
+    },
+    "widget-backgroundColor": {
+     "value": "#0A6C7D",
+     "edited": false
+    },
+    "widget-borderColor": {
+     "value": "#ffffff",
+     "edited": false
+    },
+    "base-font": {
+     "value": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif",
+     "edited": false
+    }
+   },
+   "customTheme": {
+    "name": "Untitled Theme 1",
+    "default": "#4B7930",
+    "baseColor": "#4B7930",
+    "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif"
+   },
+   "darkTheme": {
+    "default": "#097479",
+    "baseColor": "#097479",
+    "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif",
+    "edited": false
+   },
+   "angularTheme": {
+    "primary": "indigo",
+    "accents": "blue",
+    "warn": "red",
+    "background": "grey",
+    "palette": "light"
+   }
+  },
+  "site": {
+   "name": "IoT Training",
+   "hideToolbar": "false",
+   "allowSwipe": "false",
+   "lockMenu": "false",
+   "allowTempTheme": "true",
+   "dateFormat": "DD/MM/YYYY",
+   "sizes": {
+    "sx": 48,
+    "sy": 48,
+    "gx": 6,
+    "gy": 6,
+    "cx": 6,
+    "cy": 6,
+    "px": 0,
+    "py": 0
+   }
+  }
+ },
+ {
+  "id": "ui_tab_1",
+  "type": "ui_tab",
+  "name": "หน้าหลัก",
+  "icon": "dashboard",
+  "order": 1,
+  "disabled": false,
+  "hidden": false
+ },
+ {
+  "id": "grp_sensor",
+  "type": "ui_group",
+  "name": "ค่าที่วัดได้",
+  "tab": "ui_tab_1",
+  "order": 1,
+  "disp": true,
+  "width": "6",
+  "collapse": false
+ },
+ {
+  "id": "grp_control",
+  "type": "ui_group",
+  "name": "ควบคุม",
+  "tab": "ui_tab_1",
+  "order": 2,
+  "disp": true,
+  "width": "6",
+  "collapse": false
+ },
+ {
+  "id": "grp_status",
+  "type": "ui_group",
+  "name": "สถานะอุปกรณ์",
+  "tab": "ui_tab_1",
+  "order": 3,
+  "disp": true,
+  "width": "6",
+  "collapse": false
+ },
+ {
+  "id": "mqtt_in_telemetry",
+  "type": "mqtt in",
+  "z": "tab_iot",
+  "name": "telemetry ทุกบอร์ด",
+  "topic": "iot/lab1/+/telemetry",
+  "qos": "0",
+  "datatype": "auto",
+  "broker": "broker_train",
+  "x": 150,
+  "y": 120,
+  "wires": [
+   [
+    "json_parse"
+   ]
+  ]
+ },
+ {
+  "id": "json_parse",
+  "type": "json",
+  "z": "tab_iot",
+  "name": "JSON เป็น object",
+  "property": "payload",
+  "action": "obj",
+  "x": 360,
+  "y": 120,
+  "wires": [
+   [
+    "fn_split",
+    "dbg_raw"
+   ]
+  ]
+ },
+ {
+  "id": "dbg_raw",
+  "type": "debug",
+  "z": "tab_iot",
+  "name": "ดูข้อมูลดิบ",
+  "active": true,
+  "complete": "payload",
+  "targetType": "msg",
+  "x": 580,
+  "y": 60,
+  "wires": []
+ },
+ {
+  "id": "fn_split",
+  "type": "function",
+  "z": "tab_iot",
+  "name": "แยกค่าออกเป็นสาย",
+  "func": "// Lab 3.1 - แยก payload ออกเป็นข้อความละค่า เพื่อป้อน widget แต่ละตัว\n// ช่องที่ 1 = level (ค่ากระบวนการจาก P1)\n// ช่องที่ 2 = setpoint (ค่าตั้งจาก P2)\n// ช่องที่ 3 = ข้อความสถานะ\n// ช่องที่ 4 = object เดิม ส่งต่อให้ตรรกะควบคุม\nconst p = msg.payload;\nif (p === null || typeof p !== 'object') { return [null, null, null, null]; }\n\nconst id = p.id || (msg.topic || '').split('/')[2] || 'unknown';\n\n// ตั้ง msg.topic เป็นชื่อเส้น เพื่อให้ chart วาดสองเส้นแยกสีได้\nconst lv = { topic: 'level',    payload: p.level };\nconst sp = { topic: 'setpoint', payload: p.setpoint };\n// โจทย์ตั้ง: บอกโหมดและสัญญาณเตือนน้ำสูงด้วย ผู้ดูแลต้องรู้ทันทีว่าบอร์ดคุมเองอยู่หรือไม่\nconst warn = p.alarm === 1 ? '  น้ำสูงวิกฤต' : '';\nconst mode = p.mode === 'local' ? '  บอร์ดคุมเอง' : (p.mode === 'ai' ? '  AI คุม' : '');\nconst tx = { payload: `${id}  ปั๊ม ${p.out === 1 ? 'ON' : 'OFF'}${warn}${mode}  RSSI ${p.rssi} dBm` };\nconst full = { deviceId: id, topic: msg.topic, payload: p };\n\nreturn [lv, sp, tx, full];",
+  "outputs": 4,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 590,
+  "y": 160,
+  "wires": [
+   [
+    "ui_gauge_level",
+    "ui_chart"
+   ],
+   [
+    "ui_chart"
+   ],
+   [
+    "ui_text_info"
+   ],
+   [
+    "fn_control"
+   ]
+  ]
+ },
+ {
+  "id": "ui_gauge_level",
+  "type": "ui_gauge",
+  "z": "tab_iot",
+  "name": "",
+  "group": "grp_sensor",
+  "order": 1,
+  "width": 3,
+  "height": 3,
+  "gtype": "gage",
+  "title": "ระดับ (P1)",
+  "label": "%",
+  "format": "{{value}}",
+  "min": 0,
+  "max": "100",
+  "colors": [
+   "#00b500",
+   "#e6e600",
+   "#ca3838"
+  ],
+  "seg1": "50",
+  "seg2": "80",
+  "x": 880,
+  "y": 110,
+  "wires": []
+ },
+ {
+  "id": "ui_chart",
+  "type": "ui_chart",
+  "z": "tab_iot",
+  "name": "ระดับเทียบค่าตั้ง",
+  "group": "grp_sensor",
+  "order": 2,
+  "width": 6,
+  "height": 4,
+  "label": "ระดับและค่าตั้ง ย้อนหลัง 1 ชั่วโมง",
+  "chartType": "line",
+  "legend": "true",
+  "xformat": "HH:mm",
+  "interpolate": "linear",
+  "nodata": "รอข้อมูล",
+  "dot": false,
+  "ymin": "0",
+  "ymax": "100",
+  "removeOlder": "1",
+  "removeOlderPoints": "",
+  "removeOlderUnit": "3600",
+  "cutout": 0,
+  "useOneColor": false,
+  "useUTC": false,
+  "colors": [
+   "#1f77b4",
+   "#ff7f0e",
+   "#2ca02c",
+   "#d62728",
+   "#9467bd",
+   "#8c564b",
+   "#e377c2",
+   "#7f7f7f",
+   "#bcbd22"
+  ],
+  "outputs": 1,
+  "useDifferentColor": false,
+  "className": "",
+  "x": 880,
+  "y": 170,
+  "wires": [
+   []
+  ]
+ },
+ {
+  "id": "ui_text_info",
+  "type": "ui_text",
+  "z": "tab_iot",
+  "group": "grp_status",
+  "order": 1,
+  "width": 6,
+  "height": 1,
+  "name": "",
+  "label": "อุปกรณ์",
+  "format": "{{msg.payload}}",
+  "layout": "col-center",
+  "x": 880,
+  "y": 230,
+  "wires": []
+ },
+ {
+  "id": "ui_switch_out",
+  "type": "ui_switch",
+  "z": "tab_iot",
+  "name": "สวิตช์ Do23",
+  "label": "เอาต์พุต Do23 ของ esp32-07",
+  "tooltip": "กดเพื่อสั่ง on/off ด้วยมือ",
+  "group": "grp_control",
+  "order": 1,
+  "width": 6,
+  "height": 1,
+  "passthru": false,
+  "decouple": "false",
+  "topic": "iot/lab1/esp32-07/cmd/out",
+  "topicType": "str",
+  "style": "",
+  "onvalue": "1",
+  "onvalueType": "str",
+  "onicon": "",
+  "oncolor": "",
+  "offvalue": "0",
+  "offvalueType": "str",
+  "officon": "",
+  "offcolor": "",
+  "animate": true,
+  "x": 180,
+  "y": 380,
+  "wires": [
+   [
+    "mqtt_out_cmd"
+   ]
+  ]
+ },
+ {
+  "id": "ui_slider_interval",
+  "type": "ui_slider",
+  "z": "tab_iot",
+  "name": "รอบส่งข้อมูล",
+  "label": "รอบส่งข้อมูล (วินาที)",
+  "tooltip": "",
+  "group": "grp_control",
+  "order": 2,
+  "width": 6,
+  "height": 1,
+  "passthru": true,
+  "outs": "end",
+  "topic": "iot/lab1/esp32-07/cmd/interval",
+  "topicType": "str",
+  "min": "1",
+  "max": "60",
+  "step": 1,
+  "className": "",
+  "x": 190,
+  "y": 430,
+  "wires": [
+   [
+    "mqtt_out_cmd"
+   ]
+  ]
+ },
+ {
+  "id": "mqtt_out_cmd",
+  "type": "mqtt out",
+  "z": "tab_iot",
+  "name": "ส่งคำสั่งลงบอร์ด",
+  "topic": "",
+  "qos": "1",
+  "retain": "false",
+  "broker": "broker_train",
+  "x": 470,
+  "y": 400,
+  "wires": []
+ },
+ {
+  "id": "fn_control",
+  "type": "function",
+  "z": "tab_iot",
+  "name": "ควบคุมอัตโนมัติ level เทียบ setpoint",
+  "func": "// Lab 3.3 - ลูปควบคุมพร้อมแถบไร้การตอบสนอง (hysteresis)\n// P1 คือค่ากระบวนการ  P2 คือค่าตั้ง  ทั้งคู่มาจากโพเทนชิโอมิเตอร์บนแผง\n//\n// ถ้าใช้เกณฑ์เดียวคือ level >= setpoint เอาต์พุตจะกระตุกตลอดเวลาที่ค่าแกว่งรอบจุดนั้น\n// จึงต้องมีแถบกว้าง BAND คั่นระหว่างเงื่อนไขเปิดกับเงื่อนไขปิด\nconst BAND = 3;   // ร้อยละ\nconst p = msg.payload;\nif (!p || typeof p.level !== 'number' || typeof p.setpoint !== 'number') {\n    return [null, null];\n}\n// โจทย์ตั้ง: โหมด AI ให้ AI เป็นผู้ตัดสิน และโหมด LOCAL บอร์ดคุมเอง Node-RED จึงคุมเฉพาะโหมด NET\n// มิฉะนั้นจะมีผู้สั่งปั๊มสองรายแย่งกัน\nif (p.mode && p.mode !== 'net') { return [null, null]; }\n\n// ใช้สถานะจริงที่บอร์ดรายงานกลับมา (out) ไม่จำเอง\n// ถ้าจำเอง พอมีคนสั่งด้วยมือ ค่าที่จำจะไม่ตรงกับบอร์ด แล้วระบบจะไม่สั่งปิดให้\nconst prev = p.out === 1;\nlet next = prev;\nif (!prev && p.level >= p.setpoint + BAND) next = true;\nif (prev  && p.level <= p.setpoint - BAND) next = false;\n\nif (next === prev) { return [null, null]; }   // ไม่มีอะไรเปลี่ยน ไม่ต้องส่งซ้ำ\n\nconst cmd = {\n    topic: `iot/lab1/${p.id}/cmd/out`,\n    payload: next ? '1' : '0'\n};\nconst note = {\n    payload: `${p.id}  level ${p.level}% / set ${p.setpoint}%  ->  Do23 ${next ? 'ON' : 'OFF'}`\n};\nnode.warn(note.payload);\nreturn [cmd, note];",
+  "outputs": 2,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 230,
+  "y": 490,
+  "wires": [
+   [
+    "mqtt_out_cmd"
+   ],
+   [
+    "ui_text_alert"
+   ]
+  ]
+ },
+ {
+  "id": "ui_text_alert",
+  "type": "ui_text",
+  "z": "tab_iot",
+  "group": "grp_status",
+  "order": 3,
+  "width": 6,
+  "height": 1,
+  "name": "",
+  "label": "เหตุการณ์ล่าสุด",
+  "format": "{{msg.payload}}",
+  "layout": "col-center",
+  "x": 570,
+  "y": 500,
+  "wires": []
+ },
+ {
+  "id": "mqtt_in_status",
+  "type": "mqtt in",
+  "z": "tab_iot",
+  "name": "สถานะ online/offline",
+  "topic": "iot/lab1/+/status",
+  "qos": "1",
+  "datatype": "utf8",
+  "broker": "broker_train",
+  "x": 170,
+  "y": 570,
+  "wires": [
+   [
+    "fn_status"
+   ]
+  ]
+ },
+ {
+  "id": "fn_status",
+  "type": "function",
+  "z": "tab_iot",
+  "name": "จัดข้อความสถานะ",
+  "func": "const id = (msg.topic || '').split('/')[2] || 'unknown';\nmsg.payload = `${id} : ${msg.payload}`;\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 440,
+  "y": 570,
+  "wires": [
+   [
+    "ui_text_status"
+   ]
+  ]
+ },
+ {
+  "id": "ui_text_status",
+  "type": "ui_text",
+  "z": "tab_iot",
+  "group": "grp_status",
+  "order": 2,
+  "width": 6,
+  "height": 1,
+  "name": "",
+  "label": "สถานะบอร์ด",
+  "format": "{{msg.payload}}",
+  "layout": "col-center",
+  "x": 700,
+  "y": 570,
+  "wires": []
+ },
+ {
+  "id": "fn_csv_row",
+  "type": "function",
+  "z": "tab_iot",
+  "name": "เตรียมแถว CSV",
+  "func": "// Lab 3.4 - ต่อเข้ากับ output ที่ 4 ของ fn_split\nconst p = msg.payload;\nconst ts = new Date().toISOString();\nmsg.payload = `${ts},${p.id},${p.level},${p.setpoint},${p.volt},${p.out}\\n`;\nreturn msg;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "x": 210,
+  "y": 650,
+  "wires": [
+   [
+    "file_log"
+   ]
+  ]
+ },
+ {
+  "id": "file_log",
+  "type": "file",
+  "z": "tab_iot",
+  "name": "เขียน telemetry.csv",
+  "filename": "/data/telemetry.csv",
+  "filenameType": "str",
+  "appendNewline": false,
+  "createDir": true,
+  "overwriteFile": "false",
+  "encoding": "none",
+  "x": 490,
+  "y": 650,
+  "wires": [
+   []
+  ]
+ },
+ {
+  "id": "ui_btn_ask",
+  "type": "ui_button",
+  "z": "tab_iot",
+  "name": "ขอคำแนะนำ AI",
+  "group": "grp_control",
+  "order": 3,
+  "width": 6,
+  "height": 1,
+  "passthru": false,
+  "label": "ขอคำแนะนำจาก AI",
+  "tooltip": "บอร์ดเป็นผู้ถาม AI แล้วส่งคำตอบกลับขึ้น broker",
+  "color": "",
+  "bgcolor": "",
+  "className": "",
+  "icon": "",
+  "payload": "1",
+  "payloadType": "str",
+  "topic": "iot/lab1/esp32-07/cmd/ask",
+  "topicType": "str",
+  "x": 180,
+  "y": 440,
+  "wires": [
+   [
+    "mqtt_out_cmd"
+   ]
+  ]
+ },
+ {
+  "id": "mqtt_in_ai",
+  "type": "mqtt in",
+  "z": "tab_iot",
+  "name": "คำแนะนำ AI ของบอร์ดตัวเอง",
+  "topic": "iot/lab1/esp32-07/ai",
+  "qos": "0",
+  "datatype": "json",
+  "broker": "broker_train",
+  "nl": false,
+  "rap": true,
+  "rh": 0,
+  "inputs": 0,
+  "x": 190,
+  "y": 640,
+  "wires": [
+   [
+    "fn_ai"
+   ]
+  ]
+ },
+ {
+  "id": "fn_ai",
+  "type": "function",
+  "z": "tab_iot",
+  "name": "จัดข้อความ AI",
+  "outputs": 1,
+  "x": 420,
+  "y": 640,
+  "wires": [
+   [
+    "ui_text_ai"
+   ]
+  ],
+  "func": "// แสดงทั้งคำตัดสินของ AI และสิ่งที่บอร์ดทำจริงหลังผ่านรั้วความปลอดภัย\n// ถ้าสองค่านี้ต่างกัน แปลว่ารั้วในบอร์ดปฏิเสธคำสั่งของ AI ซึ่งเป็นเรื่องที่ผู้ดูแลต้องรู้\nconst p = msg.payload || {};\nconst head = p.decision ? `AI ตัดสิน ${p.decision} ทำจริง ${p.applied} : ` : '';\nmsg.payload = `${head}${p.advice}  (ระดับ ${p.level}% ค่าตั้ง ${p.setpoint}%)`;\nreturn msg;"
+ },
+ {
+  "id": "ui_text_ai",
+  "type": "ui_text",
+  "z": "tab_iot",
+  "group": "grp_status",
+  "order": 4,
+  "width": 6,
+  "height": 2,
+  "name": "",
+  "label": "คำแนะนำ AI",
+  "format": "{{msg.payload}}",
+  "layout": "col-center",
+  "x": 620,
+  "y": 640,
+  "wires": []
+ },
+ {
+  "id": "ui_switch_mode",
+  "type": "ui_switch",
+  "z": "tab_iot",
+  "name": "โหมด AI",
+  "label": "ให้ AI ตัดสินใจสั่งปั๊ม",
+  "tooltip": "เปิดแล้ว AI ตัดสินทุก 30 วินาที บอร์ดยังมีรั้วความปลอดภัยเสมอ",
+  "group": "grp_control",
+  "order": 4,
+  "width": 6,
+  "height": 1,
+  "passthru": false,
+  "decouple": "false",
+  "topic": "iot/lab1/esp32-07/cmd/mode",
+  "topicType": "str",
+  "style": "",
+  "onvalue": "ai",
+  "onvalueType": "str",
+  "onicon": "",
+  "oncolor": "",
+  "offvalue": "net",
+  "offvalueType": "str",
+  "officon": "",
+  "offcolor": "",
+  "animate": true,
+  "x": 180,
+  "y": 500,
+  "wires": [
+   [
+    "mqtt_out_cmd"
+   ]
+  ]
+ }
+]

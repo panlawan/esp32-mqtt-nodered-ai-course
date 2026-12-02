@@ -1,0 +1,38 @@
+\documentclass[11pt,openany]{report}
+% head=18pt แก้คำเตือน fancyhdr ว่า headheight เล็กเกินไป ซึ่งทำให้หัวกระดาษ
+% ล้นลงมาทับเนื้อหาเวลากล่อง tcolorbox ถูกตัดข้ามหน้า
+\usepackage[paper=a4paper,top=25mm,bottom=25mm,left=28mm,right=22mm,
+            head=18pt,headsep=6mm]{geometry}
+\usepackage{handbook}
+\linespread{1}\selectfont
+
+\input{course-info}
+
+\begin{document}
+
+\makebookcover
+
+\pagenumbering{roman}
+\input{pages/01-preface}
+\tableofcontents
+\clearpage
+
+\pagenumbering{arabic}
+\input{pages/02-howto}
+\input{pages/03-prepare}
+\input{pages/04-schedule}
+\input{pages/05-anchor}
+
+\input{units/unit1}
+\input{units/unit2}
+\input{units/unit3}
+
+\appendix
+\renewcommand{\chaptername}{ภาคผนวก}
+\renewcommand{\thechapter}{\thaialph{chapter}}
+\input{appendix/a-pinout}
+\input{appendix/b-cheatsheet}
+\input{appendix/c-troubleshoot}
+\input{appendix/d-worksheet}
+
+\end{document}
