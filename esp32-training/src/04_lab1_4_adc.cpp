@@ -19,8 +19,8 @@
 #include <Arduino.h>
 #include <WiFi.h>
 
-const char* WIFI_SSID = "IOT-TRAINING";
-const char* WIFI_PASS = "training2026";
+const char* WIFI_SSID = "YOUR_WIFI_SSID";       // ชื่อ Wi-Fi 2.4 GHz ของตัวเอง
+const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";   // รหัส Wi-Fi ของตัวเอง
 
 // P1 P2 อยู่กลุ่ม ADC1 ใช้ร่วมกับ WiFi ได้
 // P3 P4 อยู่กลุ่ม ADC2 ซึ่งวงจรเดียวกับภาครับส่ง WiFi จึงใช้พร้อมกันไม่ได้

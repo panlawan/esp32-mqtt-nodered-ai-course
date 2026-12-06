@@ -1,0 +1,9 @@
+# สิทธิ์ราย topic  โครงสร้าง topic ของหลักสูตร  iot/<site>/<device_id>/{telemetry,status,ai,cmd/*}
+
+# Node-RED เป็นผู้ดูแลระบบ อ่านและเขียนได้ทุกอุปกรณ์
+user nodered
+topic readwrite iot/#
+
+# ทุกบอร์ดใช้ชื่อผู้ใช้เดียวกับ DEVICE_ID (%u)  จึงเขียนและอ่านได้เฉพาะ topic ของตัวเอง
+# บอร์ดหนึ่งจึงปลอมข้อมูลหรือสั่งปั๊มของบอร์ดอื่นไม่ได้
+pattern readwrite iot/+/%u/#

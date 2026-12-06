@@ -1,0 +1,676 @@
+{
+  "uid": "tank-pi",
+  "title": "บ่อพักน้ำ ระดับและการควบคุมปั๊ม",
+  "timezone": "browser",
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": true,
+  "tags": [
+    "iot",
+    "69-NC-EN-13"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "device",
+        "label": "อุปกรณ์",
+        "type": "query",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "influxdb"
+        },
+        "refresh": 1,
+        "query": "import \"influxdata/influxdb/schema\"\nschema.tagValues(bucket: \"__INFLUX_BUCKET__\", tag: \"device\")",
+        "definition": "device tag",
+        "current": {
+          "text": "esp32-07",
+          "value": "esp32-07"
+        },
+        "options": [],
+        "includeAll": false,
+        "multi": false
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "gauge",
+      "title": "ระดับน้ำ",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb"
+          },
+          "query": "from(bucket: \"__INFLUX_BUCKET__\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"tank\" and r.device == \"${device}\" and r._field == \"level\")\n  |> group()\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"level\"})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdMarkers": true,
+        "showThresholdLabels": false
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "ปั๊ม",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb"
+          },
+          "query": "from(bucket: \"__INFLUX_BUCKET__\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"tank\" and r.device == \"${device}\" and r._field == \"pump\")\n  |> group()\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"pump\"})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "OFF",
+                  "color": "text"
+                },
+                "1": {
+                  "text": "ON",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "ไซเรนน้ำสูง",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb"
+          },
+          "query": "from(bucket: \"__INFLUX_BUCKET__\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"tank\" and r.device == \"${device}\" and r._field == \"alarm\")\n  |> group()\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"alarm\"})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "ปกติ",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "น้ำสูงวิกฤต",
+                  "color": "red"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "ค่าตั้ง",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb"
+          },
+          "query": "from(bucket: \"__INFLUX_BUCKET__\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"tank\" and r.device == \"${device}\" and r._field == \"setpoint\")\n  |> group()\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"setpoint\"})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "สัญญาณ Wi-Fi",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb"
+          },
+          "query": "from(bucket: \"__INFLUX_BUCKET__\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"tank\" and r.device == \"${device}\" and r._field == \"rssi\")\n  |> group()\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"rssi\"})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dBm",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": -80
+              },
+              {
+                "color": "green",
+                "value": -67
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area"
+      }
+    },
+    {
+      "id": 6,
+      "type": "volkovlabs-form-panel",
+      "title": "สั่งงานปั๊ม (ผ่าน Node-RED)",
+      "gridPos": {
+        "x": 14,
+        "y": 0,
+        "w": 10,
+        "h": 8
+      },
+      "options": {
+        "sync": true,
+        "initial": {
+          "method": "-",
+          "code": "",
+          "contentType": "application/json",
+          "header": [],
+          "highlight": false,
+          "highlightColor": "red",
+          "url": "",
+          "payloadMode": "all",
+          "payload": "return {}",
+          "getPayload": "return {}"
+        },
+        "updateEnabled": "disabled",
+        "update": {
+          "method": "-",
+          "code": "",
+          "contentType": "application/json",
+          "header": [],
+          "url": "",
+          "payloadMode": "all",
+          "payload": "",
+          "getPayload": "return {}",
+          "confirm": false
+        },
+        "resetAction": {
+          "mode": "initial",
+          "code": "",
+          "confirm": false,
+          "getPayload": "return {}"
+        },
+        "buttonGroup": {
+          "orientation": "center",
+          "size": "md"
+        },
+        "submit": {
+          "variant": "hidden",
+          "text": "Submit",
+          "icon": "cloud-upload",
+          "foregroundColor": "yellow",
+          "backgroundColor": "purple"
+        },
+        "reset": {
+          "variant": "hidden",
+          "text": "Reset",
+          "icon": "process",
+          "foregroundColor": "yellow",
+          "backgroundColor": "purple"
+        },
+        "saveDefault": {
+          "variant": "hidden",
+          "text": "Save Default",
+          "icon": "save"
+        },
+        "layout": {
+          "variant": "single",
+          "padding": 10,
+          "sections": []
+        },
+        "elements": [
+          {
+            "uid": "pump_on",
+            "id": "pump_on",
+            "title": "",
+            "type": "button",
+            "labelWidth": null,
+            "width": 22,
+            "tooltip": "",
+            "section": "",
+            "unit": "",
+            "customCode": "// ปุ่มนี้ทำงานในเบราว์เซอร์ของผู้กด ส่งคำสั่งไปที่ Node-RED ซึ่งแปลงเป็นข้อความ MQTT ลงบอร์ดอีกทีหนึ่ง\n// Grafana จึงไม่ต้องรู้จัก MQTT เลย  กุญแจ X-Api-Key ใส่ไว้ตอน setup.sh สร้างแดชบอร์ดนี้\nconst device = context.grafana.templateService.replace('${device}');\nconst body = Object.assign({ device }, {\"pump\": 1});\nfetch('__NODERED_PUBLIC_URL__/api/pump', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json', 'X-Api-Key': '__CONTROL_KEY__' },\n  body: JSON.stringify(body),\n}).then((r) => r.json()).then((j) => {\n  if (j.ok) context.grafana.notifySuccess(['สั่งแล้ว', j.topic + ' = ' + j.value]);\n  else context.grafana.notifyError(['ไม่สำเร็จ', j.error || 'unknown']);\n}).catch((e) => context.grafana.notifyError(['ติดต่อ Node-RED ไม่ได้', String(e)]));\n",
+            "buttonLabel": "เปิดปั๊ม",
+            "icon": "play",
+            "size": "lg",
+            "show": "form",
+            "variant": "custom",
+            "foregroundColor": "white",
+            "backgroundColor": "#1a7f37"
+          },
+          {
+            "uid": "pump_off",
+            "id": "pump_off",
+            "title": "",
+            "type": "button",
+            "labelWidth": null,
+            "width": 22,
+            "tooltip": "",
+            "section": "",
+            "unit": "",
+            "customCode": "// ปุ่มนี้ทำงานในเบราว์เซอร์ของผู้กด ส่งคำสั่งไปที่ Node-RED ซึ่งแปลงเป็นข้อความ MQTT ลงบอร์ดอีกทีหนึ่ง\n// Grafana จึงไม่ต้องรู้จัก MQTT เลย  กุญแจ X-Api-Key ใส่ไว้ตอน setup.sh สร้างแดชบอร์ดนี้\nconst device = context.grafana.templateService.replace('${device}');\nconst body = Object.assign({ device }, {\"pump\": 0});\nfetch('__NODERED_PUBLIC_URL__/api/pump', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json', 'X-Api-Key': '__CONTROL_KEY__' },\n  body: JSON.stringify(body),\n}).then((r) => r.json()).then((j) => {\n  if (j.ok) context.grafana.notifySuccess(['สั่งแล้ว', j.topic + ' = ' + j.value]);\n  else context.grafana.notifyError(['ไม่สำเร็จ', j.error || 'unknown']);\n}).catch((e) => context.grafana.notifyError(['ติดต่อ Node-RED ไม่ได้', String(e)]));\n",
+            "buttonLabel": "ปิดปั๊ม",
+            "icon": "pause",
+            "size": "lg",
+            "show": "form",
+            "variant": "custom",
+            "foregroundColor": "white",
+            "backgroundColor": "#6e7781"
+          },
+          {
+            "uid": "mode_ai",
+            "id": "mode_ai",
+            "title": "",
+            "type": "button",
+            "labelWidth": null,
+            "width": 22,
+            "tooltip": "",
+            "section": "",
+            "unit": "",
+            "customCode": "// ปุ่มนี้ทำงานในเบราว์เซอร์ของผู้กด ส่งคำสั่งไปที่ Node-RED ซึ่งแปลงเป็นข้อความ MQTT ลงบอร์ดอีกทีหนึ่ง\n// Grafana จึงไม่ต้องรู้จัก MQTT เลย  กุญแจ X-Api-Key ใส่ไว้ตอน setup.sh สร้างแดชบอร์ดนี้\nconst device = context.grafana.templateService.replace('${device}');\nconst body = Object.assign({ device }, {\"mode\": \"ai\"});\nfetch('__NODERED_PUBLIC_URL__/api/pump', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json', 'X-Api-Key': '__CONTROL_KEY__' },\n  body: JSON.stringify(body),\n}).then((r) => r.json()).then((j) => {\n  if (j.ok) context.grafana.notifySuccess(['สั่งแล้ว', j.topic + ' = ' + j.value]);\n  else context.grafana.notifyError(['ไม่สำเร็จ', j.error || 'unknown']);\n}).catch((e) => context.grafana.notifyError(['ติดต่อ Node-RED ไม่ได้', String(e)]));\n",
+            "buttonLabel": "ให้ AI ตัดสินใจ",
+            "icon": "ai",
+            "size": "lg",
+            "show": "form",
+            "variant": "custom",
+            "foregroundColor": "white",
+            "backgroundColor": "#8250df"
+          },
+          {
+            "uid": "mode_net",
+            "id": "mode_net",
+            "title": "",
+            "type": "button",
+            "labelWidth": null,
+            "width": 22,
+            "tooltip": "",
+            "section": "",
+            "unit": "",
+            "customCode": "// ปุ่มนี้ทำงานในเบราว์เซอร์ของผู้กด ส่งคำสั่งไปที่ Node-RED ซึ่งแปลงเป็นข้อความ MQTT ลงบอร์ดอีกทีหนึ่ง\n// Grafana จึงไม่ต้องรู้จัก MQTT เลย  กุญแจ X-Api-Key ใส่ไว้ตอน setup.sh สร้างแดชบอร์ดนี้\nconst device = context.grafana.templateService.replace('${device}');\nconst body = Object.assign({ device }, {\"mode\": \"net\"});\nfetch('__NODERED_PUBLIC_URL__/api/pump', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json', 'X-Api-Key': '__CONTROL_KEY__' },\n  body: JSON.stringify(body),\n}).then((r) => r.json()).then((j) => {\n  if (j.ok) context.grafana.notifySuccess(['สั่งแล้ว', j.topic + ' = ' + j.value]);\n  else context.grafana.notifyError(['ไม่สำเร็จ', j.error || 'unknown']);\n}).catch((e) => context.grafana.notifyError(['ติดต่อ Node-RED ไม่ได้', String(e)]));\n",
+            "buttonLabel": "กลับโหมด Node-RED",
+            "icon": "sync",
+            "size": "lg",
+            "show": "form",
+            "variant": "custom",
+            "foregroundColor": "white",
+            "backgroundColor": "#0969da"
+          }
+        ],
+        "confirmModal": {
+          "title": "ยืนยัน",
+          "body": "",
+          "columns": {
+            "include": [
+              "name",
+              "oldValue",
+              "newValue"
+            ],
+            "name": "Label",
+            "oldValue": "Old Value",
+            "newValue": "New Value"
+          },
+          "confirm": "Confirm",
+          "cancel": "Cancel",
+          "elementDisplayMode": "modified"
+        },
+        "elementValueChanged": ""
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "ระดับน้ำเทียบค่าตั้ง และสถานะปั๊ม",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 11
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb"
+          },
+          "query": "from(bucket: \"__INFLUX_BUCKET__\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"tank\" and r.device == \"${device}\" and r._field == \"level\")\n  |> group()\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"level\"})"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb"
+          },
+          "query": "from(bucket: \"__INFLUX_BUCKET__\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"tank\" and r.device == \"${device}\" and r._field == \"setpoint\")\n  |> group()\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"setpoint\"})"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb"
+          },
+          "query": "from(bucket: \"__INFLUX_BUCKET__\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"tank\" and r.device == \"${device}\" and r._field == \"pump\")\n  |> group()\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"pump\"})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "spanNulls": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "level"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "ระดับน้ำ"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "setpoint"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "ค่าตั้ง"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pump"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "ปั๊ม (0/1)"
+              },
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 4
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.lineInterpolation",
+                "value": "stepAfter"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 25
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    }
+  ]
+}

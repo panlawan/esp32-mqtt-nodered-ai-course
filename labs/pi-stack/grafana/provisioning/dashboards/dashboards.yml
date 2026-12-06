@@ -1,0 +1,10 @@
+# โหลดแดชบอร์ดจากโฟลเดอร์ /var/lib/grafana/dashboards (grafana/dashboards บน Pi) ทุก 30 วินาที
+apiVersion: 1
+providers:
+  - name: pi-stack
+    folder: IoT
+    type: file
+    allowUiUpdates: true
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards

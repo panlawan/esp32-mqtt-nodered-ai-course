@@ -16,8 +16,8 @@
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
 
-const char* WIFI_SSID = "IOT-TRAINING";
-const char* WIFI_PASS = "training2026";
+const char* WIFI_SSID = "YOUR_WIFI_SSID";       // ชื่อ Wi-Fi 2.4 GHz ของตัวเอง
+const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";   // รหัส Wi-Fi ของตัวเอง
 
 LiquidCrystal_I2C lcd(0x27, 20, 4);
 const int DO23 = 23;      // LED บนแผง ใช้แสดงว่าออนไลน์อยู่

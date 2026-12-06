@@ -28,15 +28,15 @@
 #include <LiquidCrystal_I2C.h>
 
 // ---------- ตั้งค่า ----------
-const char* WIFI_SSID = "IOT-TRAINING";
-const char* WIFI_PASS = "training2026";
+const char* WIFI_SSID = "YOUR_WIFI_SSID";       // ชื่อ Wi-Fi 2.4 GHz ของตัวเอง
+const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";   // รหัส Wi-Fi ของตัวเอง
 
-// เครื่องแม่ข่ายของการอบรมอยู่บนอินเทอร์เน็ต ทุกคนใช้ชื่อเครื่องเดียวกัน
-// แต่ชื่อผู้ใช้เป็นของแต่ละที่นั่ง broker จึงยอมให้เขียนได้เฉพาะ topic ของตัวเอง
-const char* MQTT_HOST = "broker.lawan.dev";
+// broker คือ Mosquitto บน Raspberry Pi ในวง LAN เดียวกับบอร์ด
+// ชื่อผู้ใช้ตรงกับ DEVICE_ID เพราะ acl ของ broker ให้แต่ละบอร์ดเขียนได้เฉพาะ topic ของตัวเอง
+const char* MQTT_HOST = "192.168.1.50";       // ไอพีของ Raspberry Pi ที่รัน Mosquitto (คู่มือ docs/ บทที่ 2)
 const int   MQTT_PORT = 1883;
 const char* MQTT_USER = "esp32-07";            // ตรงกับ DEVICE_ID เสมอ
-const char* MQTT_PASS = "รหัสบนบัตรที่นั่ง";
+const char* MQTT_PASS = "รหัสของ esp32-07 จากไฟล์ .env บน Raspberry Pi";
 
 const char* SITE      = "lab1";
 const char* DEVICE_ID = "esp32-07";           // ใช้เลขที่นั่งของตัวเอง ห้ามซ้ำกับเพื่อน
@@ -271,11 +271,11 @@ void loop() {
 // แบบฝึกท้าย lab
 // คำสั่งด้านล่างพิมพ์บนโน้ตบุ๊กของตัวเอง (ติดตั้ง mosquitto-clients ไว้แล้วตามเอกสารเตรียมตัว)
 // 1) สั่งเอาต์พุตจากโน้ตบุ๊ก
-//    mosquitto_pub -h broker.lawan.dev -u esp32-07 -P <รหัส> -t "iot/lab1/esp32-07/cmd/out" -m "1"
+//    mosquitto_pub -h <ไอพี Raspberry Pi> -u esp32-07 -P <รหัส> -t "iot/lab1/esp32-07/cmd/out" -m "1"
 // 2) ดูข้อมูลของทั้งห้อง
-//    mosquitto_sub -h broker.lawan.dev -u esp32-07 -P <รหัส> -t "iot/lab1/+/telemetry" -v
+//    mosquitto_sub -h <ไอพี Raspberry Pi> -u esp32-07 -P <รหัส> -t "iot/lab1/+/telemetry" -v
 // 3) เปลี่ยนรอบส่งเป็นทุก 2 วินาที
-//    mosquitto_pub -h broker.lawan.dev -u esp32-07 -P <รหัส> -t "iot/lab1/esp32-07/cmd/interval" -m "2"
+//    mosquitto_pub -h <ไอพี Raspberry Pi> -u esp32-07 -P <รหัส> -t "iot/lab1/esp32-07/cmd/interval" -m "2"
 // 4) ถอดปลั๊กบอร์ดแล้วดู topic status ว่ากลายเป็น offline ภายในกี่วินาที
 //    สัมพันธ์กับค่า keepAlive ที่ตั้งไว้อย่างไร
 // 5) หมุน P1 เทียบกับมิเตอร์บนแผง แล้วดูว่าค่า volt ใน JSON ตรงกับมิเตอร์หรือไม่

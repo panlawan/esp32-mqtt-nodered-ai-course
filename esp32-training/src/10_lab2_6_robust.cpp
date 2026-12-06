@@ -21,11 +21,11 @@
 #include <PubSubClient.h>
 #include <esp_task_wdt.h>
 
-const char* WIFI_SSID = "IOT-TRAINING";
-const char* WIFI_PASS = "training2026";
-const char* MQTT_HOST = "broker.lawan.dev";   // เครื่องแม่ข่ายของการอบรม
+const char* WIFI_SSID = "YOUR_WIFI_SSID";       // ชื่อ Wi-Fi 2.4 GHz ของตัวเอง
+const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";   // รหัส Wi-Fi ของตัวเอง
+const char* MQTT_HOST = "192.168.1.50";       // ไอพีของ Raspberry Pi ที่รัน Mosquitto (คู่มือ docs/ บทที่ 2)
 const char* MQTT_USER = "esp32-07";           // ตรงกับ DEVICE_ID
-const char* MQTT_PASS = "รหัสบนบัตรที่นั่ง";
+const char* MQTT_PASS = "รหัสของ esp32-07 จากไฟล์ .env บน Raspberry Pi";
 const char* DEVICE_ID = "esp32-07";
 
 const int PIN_LEVEL     = 36;   // P1 กลุ่ม ADC1 จึงอ่านได้แม้เปิด WiFi

@@ -1,0 +1,17 @@
+# Grafana ต่อ InfluxDB ให้เองตอนเปิดเครื่อง ไม่ต้องกรอกในหน้าเว็บ
+# ค่า $INFLUX_... มาจากตัวแปรสภาพแวดล้อมของ container (docker-compose ส่งมาจาก .env)
+apiVersion: 1
+datasources:
+  - name: InfluxDB
+    uid: influxdb
+    type: influxdb
+    access: proxy
+    url: http://influxdb:8086
+    isDefault: true
+    jsonData:
+      version: Flux
+      organization: $INFLUX_ORG
+      defaultBucket: $INFLUX_BUCKET
+      tlsSkipVerify: true
+    secureJsonData:
+      token: $INFLUX_TOKEN

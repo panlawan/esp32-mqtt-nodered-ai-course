@@ -1,4 +1,4 @@
-// Lab 3.5 - ให้ ESP32 ถาม AI agent ผ่าน API ของ ai.lawan.dev (35 นาที)
+// Lab 3.5 - ให้ ESP32 ถาม AI agent ผ่าน API แบบ Ollama (/api/chat) (35 นาที)
 //
 // ระบบปลายทางคือ LLM Gate ซึ่งเป็นประตูหน้าของ Ollama ที่รันบนเครื่อง CES-Rmutl
 // ทำหน้าที่จัดการกุญแจ API และคิวการใช้งาน GPU ให้ผู้ใช้หลายคนพร้อมกัน
@@ -22,21 +22,24 @@
 #include <LiquidCrystal_I2C.h>
 
 // ---------- ตั้งค่าเครือข่าย ----------
-const char* WIFI_SSID = "IOT-TRAINING";
-const char* WIFI_PASS = "training2026";
+const char* WIFI_SSID = "YOUR_WIFI_SSID";       // ชื่อ Wi-Fi 2.4 GHz ของตัวเอง
+const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";   // รหัส Wi-Fi ของตัวเอง
 
-const char* MQTT_HOST = "broker.lawan.dev";   // เครื่องแม่ข่ายของการอบรม
+const char* MQTT_HOST = "192.168.1.50";       // ไอพีของ Raspberry Pi ที่รัน Mosquitto (คู่มือ docs/ บทที่ 2)
 const char* MQTT_USER = "esp32-07";           // ตรงกับ DEVICE_ID
-const char* MQTT_PASS = "รหัสบนบัตรที่นั่ง";
+const char* MQTT_PASS = "รหัสของ esp32-07 จากไฟล์ .env บน Raspberry Pi";
 
 const char* SITE      = "lab1";
 const char* DEVICE_ID = "esp32-07";        // ใช้เลขที่นั่งของตัวเอง
 
 // ---------- ตั้งค่า AI agent ----------
-// รับกุญแจได้ที่หน้าเว็บ https://ai.lawan.dev  หนึ่งคนหนึ่งกุญแจ ห้ามใช้ร่วมกัน
-const char* AI_HOST  = "ai.lawan.dev";
-const char* AI_URL   = "https://ai.lawan.dev/api/chat";
-const char* AI_KEY   = "ใส่กุญแจของตัวเองตรงนี้";
+// ระหว่างอบรมใช้ https://ai.lawan.dev พร้อมกุญแจรายคน (LLM Gate หน้า Ollama รูปแบบคำขอเหมือนกันทุกอย่าง)
+// หลังจบการอบรม กุญแจของ ai.lawan.dev ถูกยกเลิกทั้งหมดแล้ว ให้ใช้ Ollama บน Raspberry Pi หรือโน้ตบุ๊กของตัวเองแทน
+//   AI_URL = "http://<ไอพีเครื่องที่รัน Ollama>:11434/api/chat"  AI_KEY ใส่อะไรก็ได้ (Ollama ไม่ตรวจกุญแจ)
+//   AI_MODEL = ชื่อโมเดลที่สั่ง ollama pull ไว้  ดูขั้นตอนใน docs/ ของ repo หลักสูตร
+const char* AI_HOST  = "192.168.1.50";
+const char* AI_URL   = "http://192.168.1.50:11434/api/chat";   // Ollama บน Raspberry Pi หรือโน้ตบุ๊ก
+const char* AI_KEY   = "ใส่อะไรก็ได้ Ollama ไม่ตรวจ ถ้าใช้ LLM Gate ให้ใส่กุญแจจริง";
 const char* AI_MODEL = "qwen3:1.7b";       // โมเดลเล็กสุด ตอบเร็วสุด เหมาะกับห้องอบรม 20 เครื่อง
 
 // ---------- ขาตามผังของชุดทดลอง ----------
@@ -49,6 +52,7 @@ const float BAND = 3.0;      // แถบไร้การตอบสนอง
 
 WiFiClientSecure  tls;
 WiFiClient        plain;
+WiFiClient        aiPlain;   // ใช้เมื่อ AI_URL ขึ้นต้นด้วย http:// เช่น Ollama บนโน้ตบุ๊กของตัวเอง แยกจากของ MQTT เพราะถาม AI ใน task เบื้องหลังพร้อมกัน
 PubSubClient      mqtt(plain);
 LiquidCrystal_I2C lcd(0x27, 20, 4);
 
@@ -160,7 +164,11 @@ bool askAI(int &waitSec) {
   tls.setHandshakeTimeout(15);                 // ค่าเดิมของไลบรารีคือ 120 วินาที นานเกินไปเมื่อเน็ตหลุด
 
   HTTPClient http;
-  if (!http.begin(tls, AI_URL)) { aiReply = "http begin failed"; return false; }
+  // https:// ใช้ tls (เครื่องแม่ข่ายบนอินเทอร์เน็ต)  http:// ใช้ client ธรรมดา (Ollama ในวง LAN ของตัวเอง)
+  // ถ้าใช้ tls กับ http:// บอร์ดจะพยายามจับมือ TLS กับพอร์ตที่ไม่ได้เข้ารหัสแล้วล้มทุกครั้ง
+  bool useTls = strncmp(AI_URL, "https://", 8) == 0;
+  bool begun  = useTls ? http.begin(tls, AI_URL) : http.begin(aiPlain, AI_URL);
+  if (!begun) { aiReply = "http begin failed"; return false; }
   http.setTimeout(25000);                      // โมเดลอาจใช้เวลาหลายวินาที บวกเวลารอคิว
   http.addHeader("Content-Type", "application/json");
   http.addHeader("Authorization", String("Bearer ") + AI_KEY);

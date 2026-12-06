@@ -18,8 +18,8 @@
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
 
-const char* WIFI_SSID = "IOT-TRAINING";
-const char* WIFI_PASS = "training2026";
+const char* WIFI_SSID = "YOUR_WIFI_SSID";       // ชื่อ Wi-Fi 2.4 GHz ของตัวเอง
+const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";   // รหัส Wi-Fi ของตัวเอง
 
 const char* NTP1 = "pool.ntp.org";
 const char* NTP2 = "time.navy.mi.th";      // เครื่องแม่ข่ายเวลามาตรฐานของไทย

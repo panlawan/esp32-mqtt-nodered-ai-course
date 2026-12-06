@@ -1,0 +1,137 @@
+# ชุดเครื่องแม่ข่าย IoT บน Raspberry Pi  MQTT + Node-RED + InfluxDB + Grafana (+ Cloudflare Tunnel และ Ollama แบบเลือกเปิด)
+# ใช้คู่กับคู่มือ docs/ ของ repo หลักสูตร 69-NC-EN-13
+#
+# ครั้งแรก    bash setup.sh            สร้าง .env รหัสสุ่ม ไฟล์ผู้ใช้ MQTT และ flow ตั้งต้น
+# เปิดระบบ    docker compose up -d
+# เปิดพร้อม tunnel   docker compose --profile tunnel up -d    (ต้องใส่ TUNNEL_TOKEN ใน .env ก่อน)
+# เปิดพร้อม AI       docker compose --profile ai up -d
+# ดูสถานะ     docker compose ps        ดู log   docker compose logs -f nodered
+#
+# ทำไมตรึงรุ่นทุกตัว  เพื่อให้คู่มือกับหน้าจอจริงตรงกัน และไม่พังเองเมื่อผู้พัฒนาออกรุ่นใหม่
+# ทุกรุ่นมี image สำหรับ arm64 จึงรันบน Raspberry Pi 4/5 ที่ใช้ระบบ 64 บิตได้ทันที
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.23
+    container_name: mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"        # MQTT ที่ ESP32 และโปรแกรมอื่นต่อเข้ามา
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - mosquitto-data:/mosquitto/data
+      - mosquitto-log:/mosquitto/log
+
+  influxdb:
+    image: influxdb:2.7
+    container_name: influxdb
+    restart: unless-stopped
+    ports:
+      - "8086:8086"        # หน้าเว็บ InfluxDB และ API
+    environment:
+      # ตั้งค่าเริ่มต้นอัตโนมัติครั้งแรกครั้งเดียว ถ้ามีข้อมูลอยู่แล้วจะไม่ทำซ้ำ
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUX_ORG}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUX_BUCKET}
+      DOCKER_INFLUXDB_INIT_RETENTION: 90d      # เก็บข้อมูล 90 วัน การ์ด SD ไม่เต็ม
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN}
+    volumes:
+      - influxdb-data:/var/lib/influxdb2
+      - influxdb-config:/etc/influxdb2
+
+  nodered:
+    build: ./nodered                 # nodered/node-red:5.0.10-24 + node-red-dashboard 3.6.6 (ดู nodered/Dockerfile)
+    image: pi-stack-nodered:5.0.10
+    container_name: nodered
+    restart: unless-stopped
+    depends_on: [mosquitto, influxdb]
+    ports:
+      - "1880:1880"        # หน้าแก้ไข /  แผงควบคุม /ui  และ API ควบคุม /api/pump
+    environment:
+      TZ: Asia/Bangkok
+      # ค่าเหล่านี้ flow อ่านด้วย ${ชื่อ} หรือ env.get() จึงไม่ต้องพิมพ์รหัสลงใน flow
+      MQTT_USER: nodered
+      MQTT_PASS: ${MQTT_NODERED_PASS}
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_ORG: ${INFLUX_ORG}
+      INFLUX_BUCKET: ${INFLUX_BUCKET}
+      INFLUX_TOKEN: ${INFLUX_TOKEN}
+      CONTROL_KEY: ${CONTROL_KEY}
+      NR_ADMIN_HASH: ${NR_ADMIN_HASH}
+      UI_USER: ${UI_USER}
+      UI_PASS: ${UI_PASS}
+      NODE_RED_CREDENTIAL_SECRET: ${NR_CREDENTIAL_SECRET}
+    volumes:
+      - ./nodered/data:/data
+
+  grafana:
+    image: grafana/grafana-oss:12.4.3
+    container_name: grafana
+    restart: unless-stopped
+    depends_on: [influxdb]
+    ports:
+      - "3000:3000"
+    environment:
+      TZ: Asia/Bangkok
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+      GF_PLUGINS_PREINSTALL: volkovlabs-form-panel   # แผงฟอร์มสำหรับปุ่มสั่งปั๊มจาก Grafana
+      GF_USERS_DEFAULT_THEME: light
+      INFLUX_ORG: ${INFLUX_ORG}
+      INFLUX_BUCKET: ${INFLUX_BUCKET}
+      INFLUX_TOKEN: ${INFLUX_TOKEN}
+      CONTROL_KEY: ${CONTROL_KEY}
+      NODERED_PUBLIC_URL: ${NODERED_PUBLIC_URL}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+
+  # ---------- เลือกเปิด ----------
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.0
+    container_name: cloudflared
+    restart: unless-stopped
+    profiles: [tunnel]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+
+  ollama:
+    image: ollama/ollama:0.40.21
+    container_name: ollama
+    restart: unless-stopped
+    profiles: [ai]
+    ports:
+      - "11434:11434"
+    environment:
+      OLLAMA_CONTEXT_LENGTH: "4096"   # ค่าเริ่มต้นใหญ่มาก กินแรมจน Pi โหลดโมเดลไม่ขึ้น
+      OLLAMA_KEEP_ALIVE: 24h          # ไม่ปลดโมเดลออกจากแรม คำถามแรกของวันจะได้ไม่ช้า
+    volumes:
+      - ollama-data:/root/.ollama
+
+  # บอร์ดจำลอง ใช้ทดสอบระบบก่อนมีบอร์ดจริง  docker compose --profile sim up -d
+  sim-esp32:
+    build: ./sim-esp32
+    image: pi-stack-sim-esp32:1
+    container_name: sim-esp32
+    restart: unless-stopped
+    profiles: [sim]
+    depends_on: [mosquitto]
+    environment:
+      MQTT_HOST: mosquitto
+      DEVICE_ID: esp32-07
+      MQTT_PASS: ${MQTT_PASS_esp32_07:-}
+      INTERVAL_S: "5"
+      AI_URL: ${SIM_AI_URL:-}            # เช่น http://ollama:11434/api/chat หรือ http://<ไอพีโน้ตบุ๊ก>:11434/api/chat
+      AI_MODEL: qwen3:1.7b
+
+volumes:
+  mosquitto-data:
+  mosquitto-log:
+  influxdb-data:
+  influxdb-config:
+  grafana-data:
+  ollama-data:

@@ -1,0 +1,6 @@
+.env
+mosquitto/config/passwd
+nodered/data/
+# แดชบอร์ดที่ setup.sh สร้าง มีกุญแจ CONTROL_KEY อยู่ข้างใน
+grafana/dashboards/*.json
+docker-compose.override.yml
