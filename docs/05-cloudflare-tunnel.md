@@ -38,6 +38,21 @@ docker run --rm --network pi-stack_default cloudflare/cloudflared:2026.12.0 \
 - รอจนเห็นที่อยู่แบบ `https://คำสุ่ม.trycloudflare.com` แล้วเปิดจากมือถือที่ปิด Wi-Fi (ใช้เน็ตมือถือ) ต้องเห็นหน้าล็อกอิน Grafana
 - กด Ctrl+C เพื่อปิด ที่อยู่จะเปลี่ยนทุกครั้งที่เปิดใหม่ ไม่มีการรับประกันว่าจะใช้ได้ตลอด และรับคำขอพร้อมกันได้ไม่เกิน 200
 
+ผลทดสอบจริง 7 ธ.ค. 2569 บน Pi ในบทที่ 4 (เน็ตบ้าน ไม่มี public IP ไม่ได้เปิดพอร์ตที่เราเตอร์)
+
+```
+INF Registered tunnel connection connIndex=0 ... location=bkk08 protocol=quic
+URL=https://like-friday-kent-robbie.trycloudflare.com      (ที่อยู่สุ่ม ปิดไปแล้ว)
+curl https://...trycloudflare.com/api/health   ->  HTTP 200  ผ่านเครื่องของ Cloudflare 104.16.x.x
+```
+
+ล็อกอิน Grafana ผ่านที่อยู่นั้นแล้วเห็นแดชบอร์ดพร้อมข้อมูลสดจากบอร์ด ESP32 จริง
+
+![Grafana ที่เปิดผ่าน Quick Tunnel ข้อมูลจริงจากบอร์ด](images/tunnel-grafana-dashboard.png)
+
+ปุ่มสั่งปั๊มบนแดชบอร์ดยังเรียก Node-RED ที่ `NODERED_PUBLIC_URL` (ที่อยู่ในบ้านแบบ http) เบราว์เซอร์ที่เปิด Grafana ผ่าน https จะไม่ยอมเรียก
+ถ้าต้องการกดปุ่มจากข้างนอก ให้ทำแบบถาวรในหัวข้อ 5.4 แล้วตั้ง `NODERED_PUBLIC_URL` เป็นที่อยู่ Tunnel ของ Node-RED
+
 ## 5.4 แบบถาวรด้วยโดเมนของตัวเอง
 
 ### สิ่งที่ต้องมี

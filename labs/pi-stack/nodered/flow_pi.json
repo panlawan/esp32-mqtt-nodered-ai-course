@@ -197,7 +197,8 @@
         "fn_split",
         "dbg_raw",
         "fn_influx",
-        "fn_csv_row"
+        "fn_csv_row",
+        "fn_reflect"
       ]
     ]
   },
@@ -341,7 +342,7 @@
     "width": 6,
     "height": 1,
     "passthru": false,
-    "decouple": "false",
+    "decouple": "true",
     "topic": "iot/lab1/esp32-07/cmd/out",
     "topicType": "str",
     "style": "",
@@ -623,7 +624,7 @@
     "width": 6,
     "height": 1,
     "passthru": false,
-    "decouple": "false",
+    "decouple": "true",
     "topic": "iot/lab1/esp32-07/cmd/mode",
     "topicType": "str",
     "style": "",
@@ -800,5 +801,28 @@
     "x": 740,
     "y": 930,
     "wires": []
+  },
+  {
+    "id": "fn_reflect",
+    "type": "function",
+    "z": "tab_iot",
+    "name": "สะท้อนสถานะบอร์ดกลับไปที่สวิตช์",
+    "func": "// ทำไมต้องมี  สวิตช์บนแผงเป็นแค่ผู้ส่งคำสั่ง ถ้าไม่ป้อนสถานะจริงกลับมา\n// เมื่อแถบไร้การตอบสนอง รั้วความปลอดภัย หรือ AI เปลี่ยนปั๊ม สวิตช์จะค้างค่าเดิมและหลอกผู้ใช้\n// สวิตช์ตั้ง passthru เป็น false และ decouple เป็น true (ไอคอนแสดงสถานะจากขาเข้า)\n// ค่าที่ป้อนเข้ามาจึงแค่ขยับสวิตช์ ไม่ส่งคำสั่งซ้ำลงบอร์ด และสวิตช์บอกสถานะจริงของบอร์ดเสมอ\nconst t = msg.payload || {};\nif (t.id !== 'esp32-07') return null;          // แผงนี้ผูกกับบอร์ดเดียว ตรงกับ topic ของสวิตช์\nconst out  = { payload: t.out ? '1' : '0' };\nconst mode = { payload: t.mode === 'ai' ? 'ai' : 'net' };\n// ส่งเฉพาะเมื่อค่าเปลี่ยน ลดการวาดหน้าจอซ้ำทุกห้าวินาที\nconst last = context.get('last') || {};\nconst r = [last.out === out.payload ? null : out, last.mode === mode.payload ? null : mode];\ncontext.set('last', { out: out.payload, mode: mode.payload });\nreturn r;",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 620,
+    "y": 300,
+    "wires": [
+      [
+        "ui_switch_out"
+      ],
+      [
+        "ui_switch_mode"
+      ]
+    ]
   }
 ]

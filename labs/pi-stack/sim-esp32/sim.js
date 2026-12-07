@@ -97,6 +97,7 @@ c.on('message', (topic, buf) => {
 
 // ฟิสิกส์ของบ่อทุกหนึ่งวินาที  น้ำเข้าราว 0.6-1.0 ต่อวินาที ปั๊มสูบออก 2.2 ต่อวินาที
 setInterval(() => {
+  if (c.connected) lastNet = Date.now();   // นับเวลาขาดการติดต่อจากครั้งสุดท้ายที่ยังต่อ broker ไม่ใช่จากข้อความล่าสุด
   level += 0.6 + Math.random() * 0.4 - (pump ? 2.2 : 0);
   level = Math.max(0, Math.min(100, level));
   if (level >= 90) alarm = true; else if (level < 85) alarm = false;
