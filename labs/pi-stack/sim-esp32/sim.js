@@ -29,7 +29,8 @@ function setPump(on, who) {
   // รั้วความปลอดภัยของบอร์ด ทุกผู้สั่งต้องผ่านตรงนี้  (R9 ของโจทย์ตั้ง)
   if (!on && level >= 90) { on = true; who = 'fence-high'; }   // น้ำถึง 90 ต้องเปิดเสมอ
   if (on && level < 5) { on = false; who = 'fence-dry'; }     // ต่ำกว่า 5 ห้ามเปิด ปั๊มจะเดินตัวเปล่า
-  if (on !== pump && who === 'ai' && Date.now() - lastSwitch < 10000) return pump;   // AI ห้ามสลับถี่กว่า 10 วินาที
+  // ห้ามสลับถี่กว่า 10 วินาที ไม่ว่าใครสั่ง ยกเว้นรั้วสองตัวบน (แบบเดียวกับ MIN_SWITCH_MS ในบอร์ดจริง)
+  if (on !== pump && !who.startsWith('fence') && Date.now() - lastSwitch < 10000) return pump;
   if (on !== pump) { pump = on; by = who; lastSwitch = Date.now(); console.log(`pump ${on ? 'ON' : 'OFF'} by ${who}`); }
   return pump;
 }
@@ -87,7 +88,8 @@ c.on('message', (topic, buf) => {
   if (cmd === 'out') {
     if (mode === 'ai') return console.log('โหมด AI อยู่ ไม่รับ cmd/out');
     const on = ['1', 'on', 'true'].includes(msg) ? true : ['0', 'off', 'false'].includes(msg) ? false : null;
-    if (on !== null) { setPump(on, 'net'); telemetry(); }
+    // รายงานทันทีเฉพาะเมื่อปั๊มเปลี่ยนจริง ไม่งั้น Node-RED เห็นค่าเดิมแล้วส่งคำสั่งซ้ำวนไม่จบ
+    if (on !== null) { const before = pump; setPump(on, 'net'); if (pump !== before) telemetry(); }
   } else if (cmd === 'interval') {
     const v = parseInt(msg, 10); if (v >= 1 && v <= 3600) interval = v * 1000;
   } else if (cmd === 'mode') {

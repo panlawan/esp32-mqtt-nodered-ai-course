@@ -19,7 +19,35 @@ docker cp influxdb:/tmp/bk ./backup-influx-$(date +%Y%m%d)
 docker exec influxdb rm -rf /tmp/bk
 ```
 
-คืนค่า `docker cp` โฟลเดอร์กลับเข้าคอนเทนเนอร์แล้วใช้ `influx restore /tmp/bk -t "$INFLUX_TOKEN" --full`
+ผลจริงบนเครื่องทดสอบ (ข้อมูลราวหนึ่งวัน 15,969 จุดของค่า level)
+
+```
+INFO: Downloading metadata snapshot
+INFO: Backing up TSM for shard 1
+328K    backup-influx-20261207
+```
+
+### ตรวจว่าไฟล์สำรองใช้ได้จริง โดยไม่ทับข้อมูลเดิม
+
+ไฟล์สำรองที่ไม่เคยลองคืนค่า ไม่ควรนับว่ามีไฟล์สำรอง ให้ลองคืนค่าลง bucket ชื่อใหม่ แล้วนับแถวเทียบกับของเดิม
+
+```bash
+docker cp ./backup-influx-20261207 influxdb:/tmp/bk
+docker exec influxdb influx restore /tmp/bk --bucket "$INFLUX_BUCKET" --new-bucket tank_restore -t "$INFLUX_TOKEN"
+
+for b in "$INFLUX_BUCKET" tank_restore; do
+  docker exec influxdb influx query -t "$INFLUX_TOKEN" -o "$INFLUX_ORG" \
+    "from(bucket:\"$b\") |> range(start:-24h) |> filter(fn:(r)=>r._field==\"level\") |> group() |> count()"
+done
+
+docker exec influxdb influx bucket delete -n tank_restore -o "$INFLUX_ORG" -t "$INFLUX_TOKEN"   # ลบ bucket ทดสอบ
+docker exec influxdb rm -rf /tmp/bk
+```
+
+ผลจริง ทั้งสอง bucket ได้ `15969` เท่ากัน
+
+คืนค่าจริงเมื่อฐานข้อมูลเสีย `docker cp` โฟลเดอร์กลับเข้าคอนเทนเนอร์แล้วใช้ `influx restore /tmp/bk -t "$INFLUX_TOKEN" --full`
+`--full` เขียนทับทุกอย่างรวมทั้งผู้ใช้และ token ใช้เฉพาะกับเครื่องที่ข้อมูลเสียแล้วเท่านั้น
 
 ตั้งสำรองอัตโนมัติทุกคืน ใส่ในตารางเวลาด้วย `crontab -e`
 
@@ -28,6 +56,15 @@ docker exec influxdb rm -rf /tmp/bk
 ```
 
 ได้ไฟล์หมุนเวียน 7 ไฟล์ตามวันในสัปดาห์ ควรคัดลอกออกนอกเครื่องเป็นระยะ เพราะถ้าการ์ด SD เสียไฟล์สำรองในการ์ดก็หายด้วย
+
+ทดลองคำสั่ง tar นี้บนเครื่องทดสอบ ได้ไฟล์ขนาดราว 150 KB มี `flows.json` ไฟล์ CSV และ `.env`
+ไฟล์นี้มีรหัสทุกตัวของระบบ (`.env`) จึงต้องเก็บในที่ที่คนอื่นเข้าไม่ได้ ห้ามอัปโหลดไปที่สาธารณะ
+
+คัดลอกออกนอกเครื่องจากคอมพิวเตอร์ของตัวเอง
+
+```bash
+scp pi@iot-pi.local:backup-nodered-*.tgz ~/backup-iot-pi/
+```
 
 ## 11.2 อัปเดต
 

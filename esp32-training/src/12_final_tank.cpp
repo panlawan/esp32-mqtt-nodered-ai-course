@@ -224,7 +224,8 @@ void onMessage(char* topic, byte* payload, unsigned int len) {
     if (aiMode) { Serial.println("โหมด AI อยู่ ไม่รับ cmd/out"); return; }
     if (msg == "1" || msg == "on" || msg == "true")        setPump(true,  "net");
     else if (msg == "0" || msg == "off" || msg == "false") setPump(false, "net");
-    lastPublish = 0;
+    // ไม่สั่ง lastPublish = 0 ตรงนี้ setPump() รายงานทันทีเองเมื่อปั๊มเปลี่ยนจริง
+    // ถ้ารายงานทันทีทั้งที่ปฏิเสธคำสั่ง (สลับถี่เกิน 10 วินาที) Node-RED จะเห็นค่าเดิมแล้วส่งคำสั่งซ้ำ วนกันไม่จบ
   } else if (strcmp(topic, tCmdInterval) == 0) {
     long v = msg.toInt();
     if (v >= 1 && v <= 3600) publishInterval = (unsigned long)v * 1000UL;
