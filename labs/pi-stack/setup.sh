@@ -47,10 +47,14 @@ CONTROL_KEY=$(rand 32)
 GRAFANA_PASSWORD=$(rand 16)
 NODERED_PUBLIC_URL=http://$ip:1880
 TUNNEL_TOKEN=
+TS_AUTHKEY=
 EOF
   chmod 600 .env
   echo "สร้าง .env แล้ว"
 fi
+
+# .env ที่สร้างจากรุ่นก่อนยังไม่มีบรรทัดนี้ เติมให้ docker compose จะได้ไม่เตือนว่าตัวแปรว่าง
+grep -q '^TS_AUTHKEY=' .env || echo 'TS_AUTHKEY=' >> .env
 
 # อ่านค่าใน .env มาใช้ในสคริปต์นี้
 set -a; . ./.env; set +a

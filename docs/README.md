@@ -1,12 +1,12 @@
 # คู่มือสร้างระบบ IoT วัดและควบคุมด้วย AI ตั้งแต่ศูนย์จนใช้งานได้จริง
 
-Raspberry Pi + Docker + MQTT + Node-RED + InfluxDB + Grafana + Cloudflare Tunnel + ESP32 + AI
+Raspberry Pi + Docker + MQTT + Node-RED + InfluxDB + Grafana + Tailscale / Cloudflare Tunnel + ESP32 + AI
 
 ต่อยอดจากหลักสูตร 69-NC-EN-13 การสร้างนวัตกรรมวัดและควบคุมด้วยปัญญาประดิษฐ์ มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา
 
 คู่มือนี้พาทำตั้งแต่การ์ด SD เปล่า จนได้ระบบควบคุมระดับน้ำในบ่อพักที่
 วัดค่าด้วย ESP32 ส่งผ่าน MQTT เก็บลงฐานข้อมูล แสดงกราฟ สั่งปั๊มกลับได้จากแดชบอร์ดทั้งใน Node-RED และ Grafana
-ให้ AI ช่วยตัดสินใจ และเปิดดูได้จากทุกที่ผ่าน Cloudflare Tunnel โดยไม่ต้องมี public IP
+ให้ AI ช่วยตัดสินใจ และเปิดดูพร้อมสั่งงานได้จากทุกที่ผ่าน Tailscale (หรือ Cloudflare Tunnel เมื่อมีโดเมน) โดยไม่ต้องมี public IP
 
 ![แดชบอร์ด Grafana ที่ได้เมื่อทำครบ](images/grafana-dashboard.png)
 
@@ -33,7 +33,7 @@ Raspberry Pi + Docker + MQTT + Node-RED + InfluxDB + Grafana + Cloudflare Tunnel
 | [2](02-raspberry-pi.md) | ติดตั้ง Raspberry Pi OS ตั้งค่าเครือข่าย SSH และไอพีคงที่ | 40 นาที |
 | [3](03-docker.md) | ติดตั้ง Docker และ Docker Compose | 15 นาที |
 | [4](04-server-stack.md) | ติดตั้ง MQTT Node-RED InfluxDB Grafana ใน Docker พร้อมการตั้งค่าทุกตัว | 30 นาที |
-| [5](05-cloudflare-tunnel.md) | เข้าใช้งานจากที่ไหนก็ได้ด้วย Cloudflare Tunnel (ไม่ต้องมี public IP) | 30 นาที |
+| [5](05-cloudflare-tunnel.md) | เข้าใช้งานจากที่ไหนก็ได้ด้วย Tailscale และ Cloudflare Tunnel (ไม่ต้องมี public IP) | 30 นาที |
 | [6](06-esp32.md) | ESP32 อ่านค่าและส่งข้อมูล ตั้งแต่ติดตั้ง VS Code + PlatformIO | 90 นาที |
 | [7](07-nodered-storage.md) | Node-RED รับค่าแล้วเก็บลง InfluxDB และ CSV | 45 นาที |
 | [8](08-dashboards-control.md) | แดชบอร์ดที่สั่งงานกลับได้ ทั้ง Node-RED และ Grafana | 60 นาที |
@@ -64,10 +64,10 @@ Raspberry Pi + Docker + MQTT + Node-RED + InfluxDB + Grafana + Cloudflare Tunnel
 | โค้ด ESP32 ทุกปฏิบัติการ | คอมไพล์ผ่านครบ และเคยทดสอบบนชุดทดลองจริงระหว่างเตรียมหลักสูตร |
 | AI ผ่าน Ollama | ทดสอบรูปแบบคำขอเดียวกับบอร์ดแล้ว (บน Docker ของคอมพิวเตอร์ ยังไม่ได้รันบน Pi) |
 | เขียนการ์ด SD และตั้งค่า Pi ครั้งแรก (บทที่ 2) | เขียนตามเอกสารทางการ เครื่องที่ทดสอบลงระบบไว้ก่อนแล้ว จึงไม่ได้ทำขั้นนี้ใหม่ |
-| Cloudflare Tunnel (บทที่ 5) | Quick Tunnel ทดสอบจริงบน Pi แล้ว เปิด Grafana ผ่าน Cloudflare ได้โดยไม่มี public IP แบบถาวรด้วยโดเมนและ Access เขียนตามเอกสารทางการ ยังไม่ได้ทดสอบกับบัญชีจริง |
+| เข้าจากข้างนอก (บทที่ 5) | Tailscale ทดสอบจริงบน Pi แล้ว เปิด Grafana และ Node-RED ผ่าน https ได้ และกดปุ่มบน Grafana สั่งบอร์ดจริงได้ Funnel เปิดให้คนนอกเข้าได้จริงแล้วปิด Cloudflare Quick Tunnel ทดสอบจริงแล้ว แบบถาวรด้วยโดเมนและ Access เขียนตามเอกสารทางการ ยังไม่ได้ทดสอบเพราะยังไม่มีโดเมน |
 
 ## ความปลอดภัย
 
 - ห้ามนำรีเลย์หรือเอาต์พุตของบอร์ดไปต่อกับไฟบ้าน 220 โวลต์ ปั๊มในโจทย์ใช้หลอดบนแผงชุดทดลองแทน
-- ห้ามเปิดพอร์ต 1883 1880 3000 8086 11434 ที่เราเตอร์ออกอินเทอร์เน็ต ถ้าต้องเข้าจากข้างนอกให้ใช้ Cloudflare Tunnel ตามบทที่ 5 เท่านั้น
+- ห้ามเปิดพอร์ต 1883 1880 3000 8086 11434 ที่เราเตอร์ออกอินเทอร์เน็ต ถ้าต้องเข้าจากข้างนอกให้ใช้ Tailscale หรือ Cloudflare Tunnel ตามบทที่ 5 เท่านั้น
 - ไฟล์ `labs/pi-stack/.env` มีรหัสทุกตัวของระบบ ห้ามส่งขึ้น git หรือแชร์

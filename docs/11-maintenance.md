@@ -67,7 +67,7 @@ docker exec influxdb rm -rf /tmp/bk
 ## 11.5 เริ่มใหม่ทั้งหมด
 
 ```bash
-docker compose --profile sim --profile tunnel --profile ai down -v   # ลบข้อมูลทุกอย่าง
+docker compose --profile sim --profile tunnel --profile tailscale --profile ai down -v   # ลบข้อมูลทุกอย่าง
 rm -f .env mosquitto/config/passwd
 rm -rf nodered/data
 bash setup.sh

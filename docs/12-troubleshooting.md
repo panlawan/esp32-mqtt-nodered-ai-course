@@ -29,7 +29,10 @@
 | debug ขึ้น 401 จาก InfluxDB | token ผิด | ตรวจ `INFLUX_TOKEN` ใน `.env` ตรงกับ token ใน InfluxDB (Load Data > API Tokens) |
 | debug ขึ้น 404 bucket not found | ชื่อ bucket ไม่ตรง | ตรวจ `INFLUX_BUCKET` |
 | กราฟ Grafana ว่าง | เลือกช่วงเวลาที่ยังไม่มีข้อมูล หรือตัวเลือกอุปกรณ์ว่าง | เลือก Last 15 minutes และเลือกอุปกรณ์ด้านบน |
-| กดปุ่มบน Grafana ขึ้น ติดต่อ Node-RED ไม่ได้ | `NODERED_PUBLIC_URL` เข้าไม่ถึงจากเบราว์เซอร์ หรือเปิด Grafana ผ่าน HTTPS แต่ Node-RED เป็น HTTP | ใช้ที่อยู่แบบเดียวกันทั้งคู่ (ในบ้านใช้ http ทั้งคู่ ข้างนอกใช้ Tunnel https ทั้งคู่) แล้วรัน `bash setup.sh` |
+| กดปุ่มบน Grafana ขึ้น ติดต่อ Node-RED ไม่ได้ | `NODERED_PUBLIC_URL` เข้าไม่ถึงจากเบราว์เซอร์ หรือเปิด Grafana ผ่าน HTTPS แต่ Node-RED เป็น HTTP | ใช้ที่อยู่แบบเดียวกันทั้งคู่ (ในบ้านใช้ http ทั้งคู่ ข้างนอกใช้ https ของ Tailscale หรือ Tunnel ทั้งคู่) แล้วรัน `bash setup.sh` |
+| เปิด `https://iot-pi....ts.net` ไม่ขึ้น | เครื่องที่เปิดดูไม่ได้อยู่ใน tailnet หรือยังไม่ได้เปิด HTTPS ของ tailnet | เปิดแอป Tailscale ล็อกอินบัญชีเดียวกัน และทำขั้นที่ 3 ของหัวข้อ 5.3 แล้ว `docker restart tailscale` |
+| log ของ tailscale ขึ้น `not able to issue TLS certs` | ยังไม่ได้กด Enable HTTPS ที่หน้า DNS | ทำขั้นที่ 3 ของหัวข้อ 5.3 |
+| เปิด Funnel แล้วคนนอกเข้าไม่ได้ | ยังไม่ได้เพิ่มสิทธิ์ funnel ใน policy หรือ DNS สาธารณะยังไม่อัปเดต | ทำข้อ 1 ของหัวข้อ 5.4 แล้วรอ 1-3 นาที |
 | กดปุ่มแล้วขึ้น `bad key` | กุญแจในแดชบอร์ดเก่ากว่าใน `.env` | รัน `bash setup.sh` แล้ว `docker compose restart grafana` |
 | `/ui` ไม่ถามรหัส | `settings.js` ใน `nodered/data` เป็นของเก่า | ลบ `nodered/data/settings.js` แล้วรัน `bash setup.sh` |
 
